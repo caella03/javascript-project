@@ -1,0 +1,101 @@
+<<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Our Class Timetable</title>
+  <script src="https://unpkg.com/vue@3"></script>
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      background: #f5f5f5;
+    }
+
+    h1 {
+      margin-top: 20px;
+    }
+
+    .days button {
+      margin: 5px;
+      padding: 10px 15px;
+      border: none;
+      background: #3498db;
+      color: white;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    .days button:hover {
+      background: #2980b9;
+    }
+
+    .activities {
+      margin-top: 20px;
+      background: white;
+      padding: 15px;
+      width: 300px;
+      margin-left: auto;
+      margin-right: auto;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+<body>
+
+<div id="app">
+  <h1>Our Class Timetable</h1>
+
+  <!-- Days -->
+  <div class="days">
+    <button v-for="day in days" :key="day" @click="selectDay(day)">
+      {{ day }}
+    </button>
+  </div>
+
+  <!-- Activities -->
+  <div class="activities" v-if="selectedDay">
+    <h2>{{ selectedDay }}</h2>
+    <ul>
+      <li v-for="(activity, index) in timetable[selectedDay]" :key="index">
+        {{ activity }}
+      </li>
+    </ul>
+  </div>
+</div>
+
+<script>
+const { createApp } = Vue;
+
+createApp({
+  data() {
+    return {
+      selectedDay: null,
+
+      // ✅ Dynamic Data (NOT hardcoded in HTML)
+      timetable: {
+        Monday: ["Math", "English", "Physics"],
+        Tuesday: ["Biology", "Chemistry", "Sports"],
+        Wednesday: ["History", "Math", "ICT"],
+        Thursday: ["Geography", "English", "Physics"],
+        Friday: ["ICT", "Math", "Debate"]
+      }
+    };
+  },
+
+  computed: {
+    days() {
+      return Object.keys(this.timetable);
+    }
+  },
+
+  methods: {
+    selectDay(day) {
+      this.selectedDay = day;
+    }
+  }
+}).mount('#app');
+</script>
+
+</body>
+</html>
