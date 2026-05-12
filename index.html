@@ -1,101 +1,216 @@
-<<!DOCTYPE html>
-<html lang="en">
+
+<!DOCTYPE html>
+<html>
 <head>
-  <meta charset="UTF-8">
   <title>Our Class Timetable</title>
-  <script src="https://unpkg.com/vue@3"></script>
+
   <style>
     body {
-      font-family: Arial;
+      font-family: "Segoe UI", Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #739aff;
       text-align: center;
-      background: #f5f5f5;
     }
 
     h1 {
-      margin-top: 20px;
+      margin-top: 30px;
+      color: #71b8ff;
+      font-weight: 600;
     }
 
-    .days button {
-      margin: 5px;
-      padding: 10px 15px;
-      border: none;
-      background: #3498db;
-      color: white;
-      cursor: pointer;
-      border-radius: 5px;
+    p {
+      color: #006067;
+      margin-bottom: 30px;
     }
 
-    .days button:hover {
-      background: #2980b9;
+    ul {
+      list-style: none;
+      padding: 0;
     }
 
-    .activities {
-      margin-top: 20px;
+    #days {
+      margin-bottom: 30px;
+    }
+
+    #days li {
+      display: inline-block;
       background: white;
+      color: #57a6f5;
+      margin: 8px;
+      padding: 12px 20px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: 500;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      transition: all 0.3s ease;
+    }
+
+    #days li:hover {
+      background: #2c3e50;
+      color: white;
+      transform: translateY(-3px);
+    }
+
+    #selectedDay {
+      color: #1a71c9;
+      margin-bottom: 20px;
+    }
+
+    table {
+      margin: auto;
+      border-collapse: collapse;
+      width: 80%;
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.08);
+      margin-bottom: 40px;
+    }
+
+    th {
+      background: #678db3;
+      color: white;
       padding: 15px;
-      width: 300px;
-      margin-left: auto;
-      margin-right: auto;
-      border-radius: 10px;
-      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      font-size: 18px;
+    }
+
+    td {
+      padding: 14px;
+      border-bottom: 1px solid #ecf0f1;
+      color: #2c3e50;
+      font-weight: 500;
+    }
+
+    tr:hover {
+      background: #f8f9fc;
+    }
+
+    .break-row {
+      background: #eef2ff;
+      font-style: italic;
+      color: #4759bd;
     }
   </style>
 </head>
+
 <body>
 
-<div id="app">
   <h1>Our Class Timetable</h1>
+  <p>Select a day to view subjects</p>
 
-  <!-- Days -->
-  <div class="days">
-    <button v-for="day in days" :key="day" @click="selectDay(day)">
-      {{ day }}
-    </button>
-  </div>
+  <ul id="days"></ul>
 
-  <!-- Activities -->
-  <div class="activities" v-if="selectedDay">
-    <h2>{{ selectedDay }}</h2>
-    <ul>
-      <li v-for="(activity, index) in timetable[selectedDay]" :key="index">
-        {{ activity }}
-      </li>
-    </ul>
-  </div>
-</div>
+  <h2 id="selectedDay"></h2>
 
-<script>
-const { createApp } = Vue;
+  <table>
+    <thead>
+      <tr>
+        <th>Period</th>
+        <th>Time</th>
+        <th>Subject / Activity</th>
+      </tr>
+    </thead>
 
-createApp({
-  data() {
-    return {
-      selectedDay: null,
+    <tbody id="activities"></tbody>
+  </table>
 
-      // ✅ Dynamic Data (NOT hardcoded in HTML)
-      timetable: {
-        Monday: ["Math", "English", "Physics"],
-        Tuesday: ["Biology", "Chemistry", "Sports"],
-        Wednesday: ["History", "Math", "ICT"],
-        Thursday: ["Geography", "English", "Physics"],
-        Friday: ["ICT", "Math", "Debate"]
-      }
+  <script>
+
+    const timetable = {
+      Monday: [
+        { period: 1, time: "8:30 AM - 10:00 AM", subject: "UI/UX" },
+        { period: "Break", time: "10:00 AM - 10:20 AM", subject: "Break Time" },
+        { period: 2, time: "10:20 AM - 12:20 PM", subject: "DJF" },
+        { period: "Lunch", time: "12:20 PM - 2:00 PM", subject: "Lunch Break" },
+        { period: 3, time: "2:00 PM - 3:10 PM", subject: "MATH" },
+        { period: "Mini Break", time: "3:10 PM - 3:30 PM", subject: "Mini Break" },
+        { period: 4, time: "3:30 PM - 4:50 PM", subject: "GD" }
+      ],
+
+      Tuesday: [
+        { period: 1, time: "8:30 AM - 10:00 AM", subject: "DJF" },
+        { period: "Break", time: "10:00 AM - 10:20 AM", subject: "Break Time" },
+        { period: 2, time: "10:20 AM - 12:20 PM", subject: "DJF Practical" },
+        { period: "Lunch", time: "12:20 PM - 2:00 PM", subject: "Lunch Break" },
+        { period: 3, time: "2:00 PM - 3:10 PM", subject: "CL" },
+        { period: "Mini Break", time: "3:10 PM - 3:30 PM", subject: "Mini Break" },
+        { period: 4, time: "3:30 PM - 4:50 PM", subject: "VC Practical" }
+      ],
+
+      Wednesday: [
+        { period: 1, time: "8:30 AM - 10:00 AM", subject: "VC" },
+        { period: "Break", time: "10:00 AM - 10:20 AM", subject: "Break Time" },
+        { period: 2, time: "10:20 AM - 12:20 PM", subject: "DGV" },
+        { period: "Lunch", time: "12:20 PM - 2:00 PM", subject: "Lunch Break" },
+        { period: 3, time: "2:00 PM - 3:10 PM", subject: "MATH" },
+        { period: "Mini Break", time: "3:10 PM - 3:30 PM", subject: "Mini Break" },
+        { period: 4, time: "3:30 PM - 4:50 PM", subject: "Free Period" }
+      ],
+
+      Thursday: [
+        { period: 1, time: "8:30 AM - 10:00 AM", subject: "UI/UX" },
+        { period: "Break", time: "10:00 AM - 10:20 AM", subject: "Break Time" },
+        { period: 2, time: "10:20 AM - 12:20 PM", subject: "DJF Practical" },
+        { period: "Lunch", time: "12:20 PM - 2:00 PM", subject: "Lunch Break" },
+        { period: 3, time: "2:00 PM - 3:10 PM", subject: "PHY" },
+        { period: "Mini Break", time: "3:10 PM - 3:30 PM", subject: "Mini Break" },
+        { period: 4, time: "3:30 PM - 4:50 PM", subject: "DJF Practical" }
+      ],
+
+      Friday: [
+        { period: 1, time: "8:30 AM - 10:00 AM", subject: "DGV" },
+        { period: "Break", time: "10:00 AM - 10:20 AM", subject: "Break Time" },
+        { period: 2, time: "10:20 AM - 12:20 PM", subject: "FR" },
+        { period: "Lunch", time: "12:20 PM - 2:00 PM", subject: "Lunch Break" },
+        { period: 3, time: "2:00 PM - 3:10 PM", subject: "Sports" },
+        { period: "Mini Break", time: "3:10 PM - 3:30 PM", subject: "Mini Break" },
+        { period: 4, time: "3:30 PM - 4:50 PM", subject: "Class Meeting" }
+      ]
     };
-  },
 
-  computed: {
-    days() {
-      return Object.keys(this.timetable);
-    }
-  },
+    const daysList = document.getElementById("days");
+    const activitiesTable = document.getElementById("activities");
+    const selectedDay = document.getElementById("selectedDay");
 
-  methods: {
-    selectDay(day) {
-      this.selectedDay = day;
-    }
-  }
-}).mount('#app');
-</script>
+    Object.keys(timetable).forEach(day => {
+
+      const li = document.createElement("li");
+      li.textContent = day;
+
+      li.addEventListener("click", () => {
+
+        selectedDay.textContent = day;
+        activitiesTable.innerHTML = "";
+
+        timetable[day].forEach(activity => {
+
+          const row = document.createElement("tr");
+
+          if (
+            activity.period === "Break" ||
+            activity.period === "Lunch" ||
+            activity.period === "Mini Break"
+          ) {
+            row.classList.add("break-row");
+          }
+
+          row.innerHTML = `
+            <td>${activity.period}</td>
+            <td>${activity.time}</td>
+            <td>${activity.subject}</td>
+          `;
+
+          activitiesTable.appendChild(row);
+        });
+
+      });
+
+      daysList.appendChild(li);
+
+    });
+
+  </script>
 
 </body>
 </html>
